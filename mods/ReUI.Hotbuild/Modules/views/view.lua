@@ -207,14 +207,14 @@ end
 
 local NinePatch = import("/lua/ui/controls/ninepatch.lua").NinePatch
 
----@class Quick.NinePatchBorder : NinePatch
+---@class NinePatchBorder : NinePatch
 local NinePatchBorder = Class(NinePatch)
 {
     TexturePath = '/scx_menu/lan-game-lobby/dialog/background/',
     FudgeX = 64,
     FudgeY = 64,
 
-    ---@param self Quick.NinePatchBorder
+    ---@param self NinePatchBorder
     ---@param parent Control
     ---@param texturePath? string
     ---@param fudgeX? number
@@ -243,13 +243,13 @@ local NinePatchBorder = Class(NinePatch)
 local HotbuildBaseWindow = ReUI.Core.Class(QuickWindow)
 {
     ---@param self HotbuildBaseWindow
-    ---@return Control?
+    ---@return NinePatchBorder
     CreateBorder = function(self)
         return NinePatchBorder(self)
     end,
 
     ---@param self HotbuildBaseWindow
-    ---@param border Control
+    ---@param border NinePatchBorder
     ---@param layouter ReUI.UI.Layouter
     InitBorderLayout = function(self, border, layouter)
         local fx = border.FudgeX or 64
