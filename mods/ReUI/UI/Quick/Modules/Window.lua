@@ -3,6 +3,7 @@ local Bitmap = import('/lua/maui/bitmap.lua').Bitmap
 local Dragger = import("/lua/maui/dragger.lua").Dragger
 local Button = import("/lua/maui/button.lua").Button
 
+
 local LayoutFor = ReUI.UI.FloorLayoutFor
 local WindowFrame = ReUI.UI.Views.WindowFrame
 local Group = ReUI.UI.Controls.Group
@@ -35,6 +36,7 @@ local Border = ReUI.Core.Class(WindowFrame)
     },
 }
 
+
 ---@param name string
 ---@return string
 local function FormatName(name)
@@ -42,7 +44,7 @@ local function FormatName(name)
 end
 
 ---@class Quick.Window : ReUI.UI.Controls.Group
----@field _frame Quick.Border
+---@field _border Control?
 ---@field _titleBar Group
 ---@field _title Text
 ---@field _closeBtn Button
@@ -56,6 +58,7 @@ end
 ---@field _position ReUI.Options.OptionRef
 ---@field _context Quick.Context
 ---@field _fn fun(q: Quick.Container)
+---@field BorderClass? fun(parent: Control): Control
 QuickWindow = ReUI.Core.Class(Group)
 {
     DefaultPos = { 400, 100 },
@@ -84,7 +87,7 @@ QuickWindow = ReUI.Core.Class(Group)
 
         self._position = ReUI.Options.OptionRef { self.Prefix, FormatName(id or title) }
 
-        self._frame      = Border(self)
+        self._border     = self:CreateBorder()
         self._titleBar   = Group(self)
         self._title      = UIUtil.CreateText(self._titleBar, title, 14, UIUtil.titleFont)
         self._closeBtn   = Button(self._titleBar,
@@ -95,6 +98,12 @@ QuickWindow = ReUI.Core.Class(Group)
         self._resizeGrip = Bitmap(self)
 
         self:SetupInteractions()
+    end,
+
+    ---@param self Quick.Window
+    ---@return Control?
+    CreateBorder = function(self)
+        return Border(self)
     end,
 
     ---@param self Quick.Window
@@ -119,10 +128,9 @@ QuickWindow = ReUI.Core.Class(Group)
     ---@param self Quick.Window
     ---@param layouter ReUI.UI.Layouter
     InitLayout = function(self, layouter)
-        LayoutFor(self._frame)
-            :OffsetIn(self, -5, -1, -5, -5)
-            :Under(self)
-            :DisableHitTest(true)
+        if self._border then
+            self:InitBorderLayout(self._border, layouter)
+        end
 
         LayoutFor(self._titleBar)
             :AtLeftTopIn(self)
@@ -163,6 +171,16 @@ QuickWindow = ReUI.Core.Class(Group)
             :AtBottomIn(self, self._padding)
     end,
 
+    ---@param self Quick.Window
+    ---@param border Control
+    ---@param layouter ReUI.UI.Layouter
+    InitBorderLayout = function(self, border, layouter)
+        LayoutFor(border)
+            :OffsetIn(self, -5, -1, -5, -5)
+            :Under(self)
+            :DisableHitTest(true)
+    end,
+
     ---@nodiscard
     ---@param self Quick.Window
     ---@return Quick.Context
@@ -177,8 +195,8 @@ QuickWindow = ReUI.Core.Class(Group)
         self._minWidth = w + self._padding * 2
         self._minHeight = h + self._padding + TITLE_BAR_HEIGHT
 
-        self._width = math.max(self._minWidth, self._width)
-        self._height = math.max(self._minHeight, self._height)
+        self._width = self._minWidth
+        self._height = self._minHeight
 
         LayoutFor(self._content)
             :Below(self._titleBar)
@@ -212,14 +230,20 @@ QuickWindow = ReUI.Core.Class(Group)
                 local offX = event.MouseX - self.Left()
                 local offY = event.MouseY - self.Top()
                 drag.OnMove = function(d, x, y)
-                    LayoutFor(self):Left(x - offX):Top(y - offY)
+                    LayoutFor(self)
+                        :Left(math.max(x - offX, 0))
+                        :Top(math.max(y - offY, 0))
                 end
                 drag.OnRelease = function(d, x, y)
-                    self._position:Set { x - offX, y - offY }
+                    self._position:Set { math.max(x - offX, 0), math.max(y - offY, 0) }
                     d:Destroy()
                 end
                 PostDragger(self:GetRootFrame(), event.KeyCode, drag)
                 return true
+            elseif event.Type == "MouseEnter" then
+                self._title:SetColor(UIUtil.factionTextColor)
+            elseif event.Type == "MouseExit" then
+                self._title:SetColor(UIUtil.fontColor)
             end
             return false
         end

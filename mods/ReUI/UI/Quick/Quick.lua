@@ -1,4 +1,4 @@
-Version = "1.0.0"
+Version = "1.0.1"
 
 ReUI.Require
 {
@@ -7,10 +7,11 @@ ReUI.Require
 }
 
 function Main(isReplay)
+    local WindowModule = import("Modules/Window.lua")
     ---@class ReUI.UI.Quick : ReUI.Module
     return {
         ---@type Quick.Window | fun(title: string, fn: fun(q: Quick.Container), id?: string): Quick.Window
-        Window = import("Modules/Window.lua").QuickWindow,
+        Window = WindowModule.QuickWindow,
 
         ---@type Quick.Container
         Container = import("Modules/Container.lua").QuickContainer,
