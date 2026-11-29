@@ -8,8 +8,8 @@ ReUI.Require
     "ReUI.UI.Controls >= 1.0.0",
     "ReUI.UI.Views >= 1.2.0",
     "ReUI.UI.Views.Grid >= 1.0.0",
-    "ReUI.UI.Quick >= 1.0.0",
-    "ReUI.Options >= 2.0.0"
+    "ReUI.UI.Quick >= 1.0.1",
+    "ReUI.Options >= 2.0.1"
 }
 
 function Main(isReplay)
