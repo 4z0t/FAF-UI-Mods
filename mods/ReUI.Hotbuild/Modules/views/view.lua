@@ -205,10 +205,60 @@ function CloseBlueprintPicker()
     end
 end
 
+local NinePatch = import("/lua/ui/controls/ninepatch.lua").NinePatch
+
+---@class Quick.NinePatchBorder : NinePatch
+local NinePatchBorder = Class(NinePatch)
+{
+    TexturePath = '/scx_menu/lan-game-lobby/dialog/background/',
+    FudgeX = 64,
+    FudgeY = 64,
+
+    ---@param self Quick.NinePatchBorder
+    ---@param parent Control
+    ---@param texturePath? string
+    ---@param fudgeX? number
+    ---@param fudgeY? number
+    __init = function(self, parent, texturePath, fudgeX, fudgeY)
+        local path = texturePath or self.TexturePath
+        local SkinnableFile = UIUtil.SkinnableFile
+        NinePatch.__init(self, parent,
+            SkinnableFile(path .. 'center.dds'),
+            SkinnableFile(path .. 'topLeft.dds'),
+            SkinnableFile(path .. 'topRight.dds'),
+            SkinnableFile(path .. 'bottomLeft.dds'),
+            SkinnableFile(path .. 'bottomRight.dds'),
+            SkinnableFile(path .. 'left.dds'),
+            SkinnableFile(path .. 'right.dds'),
+            SkinnableFile(path .. 'top.dds'),
+            SkinnableFile(path .. 'bottom.dds')
+        )
+        if fudgeX then self.FudgeX = fudgeX end
+        if fudgeY then self.FudgeY = fudgeY end
+    end,
+}
+
+
 ---@class HotbuildBaseWindow : Quick.Window
 local HotbuildBaseWindow = ReUI.Core.Class(QuickWindow)
 {
-    BorderClass = Quick.NinePatchBorder,
+    ---@param self HotbuildBaseWindow
+    ---@return Control?
+    CreateBorder = function(self)
+        return NinePatchBorder(self)
+    end,
+
+    ---@param self HotbuildBaseWindow
+    ---@param border Control
+    ---@param layouter ReUI.UI.Layouter
+    InitBorderLayout = function(self, border, layouter)
+        local fx = border.FudgeX or 64
+        local fy = border.FudgeY or 64
+        border:Surround(self, fx, fy)
+
+        LayoutFor(border)
+            :Under(self, 2)
+    end,
 }
 
 ---@class BlueprintPickerWindow : HotbuildBaseWindow

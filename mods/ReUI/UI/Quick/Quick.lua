@@ -13,9 +13,6 @@ function Main(isReplay)
         ---@type Quick.Window | fun(title: string, fn: fun(q: Quick.Container), id?: string): Quick.Window
         Window = WindowModule.QuickWindow,
 
-        Border = WindowModule.Border,
-        NinePatchBorder = WindowModule.NinePatchBorder,
-
         ---@type Quick.Container
         Container = import("Modules/Container.lua").QuickContainer,
 

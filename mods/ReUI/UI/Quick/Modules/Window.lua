@@ -2,7 +2,7 @@ local UIUtil = import('/lua/ui/uiutil.lua')
 local Bitmap = import('/lua/maui/bitmap.lua').Bitmap
 local Dragger = import("/lua/maui/dragger.lua").Dragger
 local Button = import("/lua/maui/button.lua").Button
-local NinePatch = import("/lua/ui/controls/ninepatch.lua").NinePatch
+
 
 local LayoutFor = ReUI.UI.FloorLayoutFor
 local WindowFrame = ReUI.UI.Views.WindowFrame
@@ -21,7 +21,7 @@ local closeButton = {
 }
 
 ---@class Quick.Border : ReUI.UI.Views.WindowFrame
-Border = ReUI.Core.Class(WindowFrame)
+local Border = ReUI.Core.Class(WindowFrame)
 {
     Textures = {
         tl = UIUtil.SkinnableFile("/game/mini-map-brd/mini-map_brd_ul.dds"),
@@ -36,36 +36,6 @@ Border = ReUI.Core.Class(WindowFrame)
     },
 }
 
----@class Quick.NinePatchBorder : NinePatch
-NinePatchBorder = Class(NinePatch)
-{
-    TexturePath = '/scx_menu/lan-game-lobby/dialog/background/',
-    FudgeX = 64,
-    FudgeY = 64,
-
-    ---@param self Quick.NinePatchBorder
-    ---@param parent Control
-    ---@param texturePath? string
-    ---@param fudgeX? number
-    ---@param fudgeY? number
-    __init = function(self, parent, texturePath, fudgeX, fudgeY)
-        local path = texturePath or self.TexturePath
-        local SkinnableFile = UIUtil.SkinnableFile
-        NinePatch.__init(self, parent,
-            SkinnableFile(path .. 'center.dds'),
-            SkinnableFile(path .. 'topLeft.dds'),
-            SkinnableFile(path .. 'topRight.dds'),
-            SkinnableFile(path .. 'bottomLeft.dds'),
-            SkinnableFile(path .. 'bottomRight.dds'),
-            SkinnableFile(path .. 'left.dds'),
-            SkinnableFile(path .. 'right.dds'),
-            SkinnableFile(path .. 'top.dds'),
-            SkinnableFile(path .. 'bottom.dds')
-        )
-        if fudgeX then self.FudgeX = fudgeX end
-        if fudgeY then self.FudgeY = fudgeY end
-    end,
-}
 
 ---@param name string
 ---@return string
@@ -74,7 +44,7 @@ local function FormatName(name)
 end
 
 ---@class Quick.Window : ReUI.UI.Controls.Group
----@field _frame Control?
+---@field _border Control?
 ---@field _titleBar Group
 ---@field _title Text
 ---@field _closeBtn Button
@@ -97,8 +67,6 @@ QuickWindow = ReUI.Core.Class(Group)
 
     ContextClass = QuickContext,
 
-    BorderClass = Border,
-
     ---@param self Quick.Window
     ---@param title string
     ---@param fn fun(q: Quick.Container)
@@ -119,7 +87,7 @@ QuickWindow = ReUI.Core.Class(Group)
 
         self._position = ReUI.Options.OptionRef { self.Prefix, FormatName(id or title) }
 
-        self._frame      = self:CreateFrame()
+        self._border     = self:CreateBorder()
         self._titleBar   = Group(self)
         self._title      = UIUtil.CreateText(self._titleBar, title, 14, UIUtil.titleFont)
         self._closeBtn   = Button(self._titleBar,
@@ -134,11 +102,8 @@ QuickWindow = ReUI.Core.Class(Group)
 
     ---@param self Quick.Window
     ---@return Control?
-    CreateFrame = function(self)
-        if self.BorderClass then
-            return self.BorderClass(self)
-        end
-        return nil
+    CreateBorder = function(self)
+        return Border(self)
     end,
 
     ---@param self Quick.Window
@@ -163,8 +128,8 @@ QuickWindow = ReUI.Core.Class(Group)
     ---@param self Quick.Window
     ---@param layouter ReUI.UI.Layouter
     InitLayout = function(self, layouter)
-        if self._frame then
-            self:InitFrameLayout(self._frame, layouter)
+        if self._border then
+            self:InitBorderLayout(self._border, layouter)
         end
 
         LayoutFor(self._titleBar)
@@ -207,20 +172,13 @@ QuickWindow = ReUI.Core.Class(Group)
     end,
 
     ---@param self Quick.Window
-    ---@param frame Control
+    ---@param border Control
     ---@param layouter ReUI.UI.Layouter
-    InitFrameLayout = function(self, frame, layouter)
-        if frame.Surround then
-            local fx = frame.FudgeX or self.BorderFudgeX or 64
-            local fy = frame.FudgeY or self.BorderFudgeY or 64
-            frame:Surround(self, fx, fy)
-            LayoutFor(frame):Under(self, 2)
-        else
-            LayoutFor(frame)
-                :OffsetIn(self, -5, -1, -5, -5)
-                :Under(self)
-                :DisableHitTest(true)
-        end
+    InitBorderLayout = function(self, border, layouter)
+        LayoutFor(border)
+            :OffsetIn(self, -5, -1, -5, -5)
+            :Under(self)
+            :DisableHitTest(true)
     end,
 
     ---@nodiscard
